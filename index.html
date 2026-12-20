@@ -1,0 +1,292 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>POPA FM STUDIO</title>
+<style>
+:root{
+ --bg:#090711;--panel:#151020;--purple:#a855f7;
+ --pink:#e879f9;--muted:#a99bbd;--white:#f8f3ff
+}
+*{box-sizing:border-box}
+body{
+ margin:0;padding:24px 16px 40px;min-height:100vh;
+ background:radial-gradient(ellipse at 50% -20%,#42206c,transparent 48%),var(--bg);
+ color:var(--white);font-family:Inter,system-ui,Arial,sans-serif
+}
+main{max-width:980px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:26px}
+.brand{font-size:clamp(28px,6vw,46px);font-weight:950;letter-spacing:-2px}
+.brand span{color:var(--pink);text-shadow:0 0 25px #c026d3}
+.live{border:1px solid #fb7185;color:#fecdd3;background:#88133744;padding:8px 13px;border-radius:999px;font-size:12px;font-weight:800}
+.hero,.card{background:linear-gradient(135deg,#211333,#120d1e);border:1px solid #ffffff18;border-radius:24px;padding:25px;box-shadow:0 18px 70px #0008}
+.now{display:grid;grid-template-columns:1.3fr .7fr;gap:20px;align-items:center}
+.eyebrow{color:var(--pink);font-size:11px;font-weight:900;letter-spacing:3px}
+h1{font-size:clamp(28px,6vw,48px);line-height:1.04;margin:12px 0}
+.sub,.small{color:var(--muted);font-size:13px}
+.visual{height:150px;display:flex;align-items:center;justify-content:center;gap:5px}
+.bar{width:7px;max-height:100%;border-radius:10px;background:linear-gradient(0deg,var(--purple),var(--pink));height:15%;box-shadow:0 0 14px #c084fc88;animation:wave .8s ease-in-out infinite alternate}
+.bar:nth-child(3n){animation-duration:.58s}
+.bar:nth-child(4n){animation-duration:1.1s}
+.bar:nth-child(2n){animation-delay:.2s}
+@keyframes wave{from{height:12%}to{height:90%}}
+.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:20px}
+button,.filebtn{border:0;border-radius:13px;padding:12px 17px;background:linear-gradient(135deg,var(--purple),#7e22ce);color:white;font-weight:800;cursor:pointer}
+button.secondary,.filebtn.secondary{background:#ffffff10;border:1px solid #ffffff20;color:var(--white)}
+input[type=file]{display:none}
+input[type=range]{width:100%;accent-color:var(--pink)}
+.progress{height:5px;background:#ffffff18;border-radius:9px;margin-top:18px;overflow:hidden}
+.fill{height:100%;width:0;background:linear-gradient(90deg,var(--purple),var(--pink))}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;margin-top:16px}
+.card{background:var(--panel);padding:20px}
+.card h2{font-size:14px;letter-spacing:1px;margin:0 0 15px}
+.tracklist{display:flex;flex-direction:column;gap:8px}
+.track{display:flex;align-items:center;gap:12px;padding:11px;border-radius:13px;background:#ffffff08;min-width:0}
+.track.active{background:#a855f729;border:1px solid #c084fc55}
+.num{color:var(--pink);font-weight:900;font-size:12px}
+.trackname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.track button{padding:7px 10px;font-size:11px}
+.footer{text-align:center;color:#756887;font-size:11px;letter-spacing:2px;margin-top:24px}
+
+/* OVERLAY */
+#overlay{display:none}
+body.overlay-mode{padding:0;overflow:auto;background:#080510}
+body.overlay-mode main{display:none}
+body.overlay-mode #overlay{
+ display:flex;min-height:100vh;width:100%;padding:5vw;
+ flex-direction:column;justify-content:space-between;
+ background:radial-gradient(ellipse at 50% 40%,#38145e 0%,#130b20 48%,#07050c 100%);
+ position:relative;overflow:hidden
+}
+#overlay:before{
+ content:"";position:absolute;inset:20px;border:1px solid #c084fc55;
+ border-radius:28px;pointer-events:none
+}
+.ov-top,.ov-bottom,.ov-center{position:relative;z-index:1}
+.ov-top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.ov-logo{font-size:clamp(38px,8vw,90px);font-weight:1000;letter-spacing:-4px}
+.ov-logo span{color:var(--pink);text-shadow:0 0 30px #d946ef}
+.ov-live{color:#fda4af;letter-spacing:3px;font-size:clamp(10px,2vw,17px)}
+.ov-center{text-align:center;margin:auto;width:100%;padding:35px 0}
+.ov-label{font-size:clamp(12px,2vw,18px);letter-spacing:7px;color:var(--pink);font-weight:900}
+#ov-current{font-size:clamp(30px,7vw,76px);font-weight:950;margin:22px 0;overflow-wrap:anywhere}
+#ov-status{color:var(--muted);font-size:clamp(12px,2vw,18px)}
+#ov-visual{height:clamp(100px,20vh,210px);display:flex;justify-content:center;align-items:center;gap:clamp(3px,.7vw,9px);max-width:850px;margin:25px auto}
+#ov-visual .bar{width:clamp(4px,.8vw,10px)}
+.ov-bottom{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+.ov-next-label{color:var(--pink);font-size:12px;letter-spacing:4px;font-weight:900}
+#ov-next{font-size:clamp(16px,3vw,27px);margin-top:8px}
+.ov-slogan{color:#a99bbd;letter-spacing:3px;font-size:clamp(10px,1.8vw,15px)}
+@media(max-width:680px){
+ .now,.grid{grid-template-columns:1fr}
+ .visual{height:95px}
+ .hero{padding:20px}
+}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+ <div class="brand">POPA <span>FM</span></div>
+ <div class="live">● ON AIR · STUDIO</div>
+</header>
+
+<section class="hero">
+ <div class="now">
+  <div>
+   <div class="eyebrow">NOW PLAYING</div>
+   <h1 id="current">Твоя музыка.<br>Твоя волна.</h1>
+   <div class="sub" id="status">Добавь аудиофайлы, чтобы начать эфир.</div>
+  </div>
+  <div class="visual" id="visual"></div>
+ </div>
+ <div class="progress"><div class="fill" id="fill"></div></div>
+ <div class="controls">
+  <button id="play">▶ Воспроизвести</button>
+  <button class="secondary" id="prev">⏮</button>
+  <button class="secondary" id="next">⏭ Следующий</button>
+  <label class="filebtn secondary" for="files">＋ Добавить музыку</label>
+  <input id="files" type="file" accept="audio/*" multiple>
+ </div>
+ <div class="controls" style="max-width:300px">
+  <span class="small">ГРОМКОСТЬ</span>
+  <input id="volume" type="range" min="0" max="1" step=".01" value=".75">
+ </div>
+ <audio id="audio"></audio>
+</section>
+
+<div class="grid">
+ <section class="card">
+  <h2>♫ ПЛЕЙЛИСТ</h2>
+  <div class="tracklist" id="playlist">
+   <div class="small">Добавь свои аудиофайлы.</div>
+  </div>
+ </section>
+ <section class="card">
+  <h2>UP NEXT</h2>
+  <div class="tracklist" id="upnext">
+   <div class="small">Следующие треки появятся здесь.</div>
+  </div>
+ </section>
+</div>
+
+<div class="controls">
+ <button id="overlayButton">📺 Включить OVERLAY</button>
+</div>
+<div class="footer">YOUR MUSIC. YOUR WAVE. · POPA FM</div>
+</main>
+
+<section id="overlay">
+ <header class="ov-top">
+  <div class="ov-logo">POPA <span>FM</span></div>
+  <div class="ov-live">● ON AIR · LIVE RADIO</div>
+ </header>
+ <div class="ov-center">
+  <div class="ov-label">NOW PLAYING</div>
+  <div id="ov-current">POPA FM</div>
+  <div id="ov-status">YOUR MUSIC. YOUR WAVE.</div>
+  <div id="ov-visual"></div>
+ </div>
+ <footer class="ov-bottom">
+  <div>
+   <div class="ov-next-label">UP NEXT</div>
+   <div id="ov-next">Ожидание треков...</div>
+  </div>
+  <div class="ov-slogan">YOUR MUSIC. YOUR WAVE.</div>
+ </footer>
+</section>
+
+<script>
+const audio=document.getElementById('audio');
+const files=document.getElementById('files');
+let tracks=[],index=-1,urls=[];
+
+function makeBars(container,count){
+ for(let i=0;i<count;i++){
+  const b=document.createElement('i');
+  b.className='bar';
+  container.appendChild(b);
+ }
+}
+makeBars(document.getElementById('visual'),25);
+makeBars(document.getElementById('ov-visual'),45);
+
+function name(t){return t.name.replace(/\.[^.]+$/,'')}
+
+function render(){
+ const list=document.getElementById('playlist');
+ list.innerHTML='';
+ if(!tracks.length){
+  list.innerHTML='<div class="small">Добавь свои аудиофайлы.</div>';
+  document.getElementById('upnext').innerHTML='<div class="small">Пока пусто.</div>';
+  document.getElementById('ov-next').textContent='Ожидание треков...';
+  return;
+ }
+
+ tracks.forEach((t,i)=>{
+  const row=document.createElement('div');
+  row.className='track'+(i===index?' active':'');
+  row.innerHTML=`<span class="num">${String(i+1).padStart(2,'0')}</span><span class="trackname"></span><button class="secondary">▶</button>`;
+  row.querySelector('.trackname').textContent=name(t);
+  row.querySelector('button').onclick=()=>load(i,true);
+  list.appendChild(row);
+ });
+
+ const upcoming=tracks.map((t,i)=>({t,i})).filter(x=>x.i!==index);
+ const next=document.getElementById('upnext');
+ next.innerHTML='';
+
+ if(!upcoming.length){
+  next.innerHTML='<div class="small">Следующих треков пока нет.</div>';
+  document.getElementById('ov-next').textContent='Конец плейлиста';
+ }else{
+  upcoming.slice(0,5).forEach(x=>{
+   const row=document.createElement('div');
+   row.className='track';
+   row.innerHTML=`<span class="num">${String(x.i+1).padStart(2,'0')}</span><span class="trackname"></span>`;
+   row.querySelector('.trackname').textContent=name(x.t);
+   next.appendChild(row);
+  });
+  document.getElementById('ov-next').textContent=name(upcoming[0].t);
+ }
+}
+
+function syncOverlay(){
+ const title=index>=0?name(tracks[index]):'POPA FM';
+ document.getElementById('ov-current').textContent=title;
+ document.getElementById('ov-status').textContent=
+  index>=0?'POPA FM · TRACK '+(index+1)+' / '+tracks.length:'YOUR MUSIC. YOUR WAVE.';
+}
+
+function load(i,autoplay){
+ if(!tracks.length)return;
+ index=(i+tracks.length)%tracks.length;
+ audio.src=urls[index];
+ document.getElementById('current').textContent=name(tracks[index]);
+ document.getElementById('status').textContent='POPA FM · Трек '+(index+1)+' из '+tracks.length;
+ render();
+ syncOverlay();
+ if(autoplay){
+  audio.play().then(()=>{
+   document.getElementById('play').textContent='❚❚ Пауза';
+  }).catch(()=>{});
+ }
+}
+
+files.addEventListener('change',e=>{
+ for(const f of e.target.files){
+  tracks.push(f);
+  urls.push(URL.createObjectURL(f));
+ }
+ if(index<0&&tracks.length)load(0,false);
+ else render();
+ document.getElementById('status').textContent='Добавлено треков: '+tracks.length;
+ syncOverlay();
+ files.value='';
+});
+
+document.getElementById('play').onclick=()=>{
+ if(index<0){
+  if(tracks.length)load(0,true);
+  return;
+ }
+ if(audio.paused){
+  audio.play().then(()=>document.getElementById('play').textContent='❚❚ Пауза');
+ }else{
+  audio.pause();
+  document.getElementById('play').textContent='▶ Воспроизвести';
+ }
+};
+
+document.getElementById('next').onclick=()=>load(index+1,true);
+document.getElementById('prev').onclick=()=>load(index-1,true);
+audio.addEventListener('ended',()=>load(index+1,true));
+
+audio.addEventListener('timeupdate',()=>{
+ document.getElementById('fill').style.width=
+  (audio.duration?audio.currentTime/audio.duration*100:0)+'%';
+});
+
+document.getElementById('volume').oninput=e=>{
+ audio.volume=Number(e.target.value);
+};
+audio.volume=.75;
+
+function setOverlay(enabled){
+ document.body.classList.toggle('overlay-mode',enabled);
+ document.getElementById('overlayButton').textContent=
+  enabled?'🎛 Вернуться в STUDIO':'📺 Включить OVERLAY';
+}
+
+document.getElementById('overlayButton').onclick=()=>{
+ setOverlay(!document.body.classList.contains('overlay-mode'));
+};
+
+if(new URLSearchParams(location.search).get('overlay')==='1'){
+ setOverlay(true);
+}
+</script>
+</body>
+</html>
